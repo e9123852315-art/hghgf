@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Химическая дуэль: Кислород</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкое улучшение для кнопок */
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a4d5a 0%, #0e2f38 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+            padding: 20px;
+        }
+
+        /* Карточка игры */
+        .game-container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.95);
+            border-radius: 60px 40px 60px 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255,255,255,0.6);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Химический заголовок */
+        .header {
+            background: #f5a623;
+            background: linear-gradient(135deg, #f5a623, #e67e22);
+            padding: 20px 30px;
+            text-align: center;
+            border-bottom: 5px solid #b45f1b;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 3px 3px 0 #b45f1b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            font-size: 2.2rem;
+        }
+
+        .sub {
+            color: #fff3e0;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* Статистика */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #2c5f6e;
+            color: white;
+            padding: 12px 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #1c4552;
+        }
+
+        .score-box, .question-counter {
+            background: #0e2f38;
+            padding: 5px 15px;
+            border-radius: 40px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        /* Прогресс */
+        .progress-area {
+            padding: 12px 30px 0 30px;
+            background: #faf3e0;
+        }
+        .progress-bar {
+            height: 12px;
+            background-color: #d0cfc0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #f5a623;
+            background: linear-gradient(90deg, #f5a623, #e67e22);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        /* Основная зона вопросов */
+        .quiz-area {
+            padding: 30px 30px 20px;
+            min-height: 380px;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e3e45;
+            margin-bottom: 35px;
+            line-height: 1.3;
+            border-left: 6px solid #f5a623;
+            padding-left: 20px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .option-btn {
+            background: #fef5e7;
+            border: 2px solid #d9c8aa;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e2f;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #ffe0b5;
+            border-color: #f5a623;
+            transform: scale(1.01);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+        }
+
+        .prefix {
+            font-weight: bold;
+            background: #e0cbaa;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5a623;
+            color: white;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.1);
+        }
+
+        .option-btn.selected {
+            background: #ffdd99;
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.3);
+        }
+
+        .option-btn.correct-highlight {
+            background: #c8e6d9;
+            border-color: #2e7d64;
+        }
+
+        .option-btn.wrong-highlight {
+            background: #ffd9d9;
+            border-color: #c7362b;
+        }
+
+        /* Кнопка действия */
+        .action-btn {
+            background: #e67e22;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 14px 20px;
+            border-radius: 50px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 0 #b45f1b;
+            margin-top: 10px;
+        }
+
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b45f1b;
+        }
+
+        .action-btn:disabled {
+            background: #bcb09b;
+            box-shadow: 0 5px 0 #8b7a60;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 30px;
+            text-align: center;
+            font-weight: bold;
+            background: #f0e7d6;
+            font-size: 0.95rem;
+        }
+
+        .feedback.correct {
+            background: #c8e6d9;
+            color: #1f5e3a;
+            border-left: 5px solid #2e7d64;
+        }
+
+        .feedback.wrong {
+            background: #ffe0db;
+            color: #b13b2d;
+            border-left: 5px solid #c7362b;
+        }
+
+        .restart-btn {
+            background: #2c5f6e;
+            box-shadow: 0 5px 0 #1a3f49;
+            margin-top: 15px;
+        }
+
+        .footer {
+            background: #e2dccd;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.75rem;
+            color: #4a5b5e;
+        }
+
+        @media (max-width: 550px) {
+            .question-text {
+                font-size: 1.2rem;
+            }
+            .option-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            .stats {
+                font-size: 0.9rem;
+                padding: 8px 20px;
+            }
+            .quiz-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="header">
+        <h1>
+            <span>⚗️</span> Химическая дуэль: КИСЛОРОД <span>💨</span>
+        </h1>
+        <div class="sub">Проверь свои знания о свойствах, получении и реакциях кислорода</div>
+    </div>
+    <div class="stats">
+        <div class="score-box">🎯 Очки: <span id="scoreValue">0</span></div>
+        <div class="question-counter">📋 Вопрос <span id="currentQ">1</span> / <span id="totalQ">10</span></div>
+    </div>
+    <div class="progress-area">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="quiz-area" id="quizArea">
+        <div class="question-text" id="questionText">Загрузка...</div>
+        <div class="options" id="optionsContainer"></div>
+        <button class="action-btn" id="submitBtn">✅ Ответить</button>
+        <div class="feedback" id="feedbackMsg"></div>
+    </div>
+    <div class="footer">
+        🔬 Кислород — элемент жизни. Игра создана для увлекательного повторения химии.
+    </div>
+</div>
+
+<script>
+    // ----- ВОПРОСЫ (10 штук, основаны на реальных свойствах кислорода) -----
+    const QUESTIONS = [
+        {
+            text: "Какой химический символ у кислорода?",
+            options: ["O", "K", "Ox", "Om"],
+            correct: 0  // индекс 0 = "O"
+        },
+        {
+            text: "В каком периоде и группе (главной подгруппе) находится кислород в Периодической системе?",
+            options: ["1 период, II группа", "2 период, VI группа", "3 период, V группа", "2 период, IV группа"],
+            correct: 1
+        },
+        {
+            text: "Какое простое вещество образует кислород в обычных условиях?",
+            options: ["Твёрдое", "Жидкое", "Газообразное", "Плазма"],
+            correct: 2
+        },
+        {
+            text: "Как называется процесс горения на воздухе с участием кислорода?",
+            options: ["Окисление", "Восстановление", "Фотосинтез", "Брожение"],
+            correct: 0
+        },
+        {
+            text: "Какой газ образуется при сгорании угля (углерода) в избытке кислорода?",
+            options: ["CO", "CO₂", "CH₄", "O₃"],
+            correct: 1
+        },
+        {
+            text: "Какая аллотропная модификация кислорода защищает Землю от ультрафиолета?",
+            options: ["Озон (O₃)", "Пероксид водорода (H₂O₂)", "Кислород O₂", "Оксид углерода"],
+            correct: 0
+        },
+        {
+            text: "В лаборатории кислород получают разложением:",
+            options: ["Воды", "Перманганата калия (марганцовки)", "Углекислого газа", "Поваренной соли"],
+            correct: 1
+        },
+        {
+            text: "Какой цвет у жидкого кислорода?",
+            options: ["Бесцветный", "Жёлтый", "Голубоватый", "Красный"],
+            correct: 2
+        },
+        {
+            text: "Кислород НЕ вступает в реакцию с:",
+            options: ["Водородом", "Железом", "Золотом", "Серой"],
+            correct: 2
+        },
+        {
+            text: "Как называется реакция, обратная горению (поглощение CO₂ и выделение O₂ растениями)?",
+            options: ["Фотосинтез", "Дыхание", "Окисление", "Гидролиз"],
+            correct: 0
+        }
+    ];
+
+    // Глобальные переменные состояния
+    let currentIndex = 0;            // индекс текущего вопроса (0-based)
+    let userScore = 0;
+    let answerLock = false;           // заблокировано ли после ответа (ожидание next)
+    let selectedOptionIndex = null;   // индекс выбранного варианта
+    let totalQuestions = QUESTIONS.length;
+
+    // DOM элементы
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const submitBtn = document.getElementById("submitBtn");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const scoreSpan = document.getElementById("scoreValue");
+    const currentQSpan = document.getElementById("currentQ");
+    const totalQSpan = document.getElementById("totalQ");
+    const progressFill = document.getElementById("progressFill");
+
+    // Инициализация
+    function initGame() {
+        currentIndex = 0;
+        userScore = 0;
+        answerLock = false;
+        selectedOptionIndex = null;
+        updateScoreUI();
+        totalQSpan.innerText = totalQuestions;
+        loadQuestion();
+        updateProgress();
+        submitBtn.innerText = "✅ Ответить";
+        submitBtn.disabled = false;
+        feedbackMsg.innerHTML = "";
+        feedbackMsg.className = "feedback";
+    }
+
+    // Загрузить текущий вопрос
+    function loadQuestion() {
+        if (currentIndex >= totalQuestions) {
+            finishGame();
+            return;
+        }
+        const q = QUESTIONS[currentIndex];
+        questionTextEl.innerText = q.text;
+        currentQSpan.innerText = currentIndex + 1;
+        
+        // Очищаем контейнер опций
+        optionsContainer.innerHTML = "";
+        // Сброс выбранного индекса
+        selectedOptionIndex = null;
+        // Создаем кнопки вариантов
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement("div");
+            btn.className = "option-btn";
+            // буква-префикс A,B,C,D
+            const prefixLetter = String.fromCharCode(65 + idx); // A,B,C,D
+            btn.innerHTML = `<span class="prefix">${prefixLetter}</span><span>${opt}</span>`;
+            btn.dataset.index = idx;
+            btn.addEventListener("click", () => onOptionSelect(idx));
+            optionsContainer.appendChild(btn);
+        });
+        
+        // Убираем подсветку выбора и классы после загрузки нового вопроса
+        removeHighlights();
+        // Сбрасываем сообщение обратной связи, если не финальный экран
+        feedbackMsg.innerHTML = "";
+        feedbackMsg.className = "feedback";
+        // Разблокируем кнопку ответа, если игра не закончена
+        if (currentIndex < totalQuestions) {
+            submitBtn.innerText = "✅ Ответить";
+            submitBtn.disabled = false;
+            answerLock = false;
+        }
+    }
+    
+    function onOptionSelect(selectedIdx) {
+        if (answerLock) {
+            feedbackMsg.innerHTML = "⏳ Вы уже ответили на этот вопрос. Нажмите «Следующий вопрос»!";
+            feedbackMsg.className = "feedback wrong";
+            return;
+        }
+        // Убираем выделение со всех
+        const allOpts = document.querySelectorAll(".option-btn");
+        allOpts.forEach(btn => btn.classList.remove("selected"));
+        // Выделяем выбранный
+        if (allOpts[selectedIdx]) allOpts[selectedIdx].classList.add("selected");
+        selectedOptionIndex = selectedIdx;
+    }
+    
+    // Обработка ответа
+    function submitAnswer() {
+        if (answerLock) {
+            feedbackMsg.innerHTML = "🔁 Вы уже дали ответ на этот вопрос! Переходите к следующему.";
+            feedbackMsg.className = "feedback wrong";
+            return;
+        }
+        if (selectedOptionIndex === null) {
+            feedbackMsg.innerHTML = "⚠️ Выберите один из вариантов, прежде чем ответить!";
+            feedbackMsg.className = "feedback wrong";
+            return;
+        }
+        
+        const currentQ = QUESTIONS[currentIndex];
+        const isCorrect = (selectedOptionIndex === currentQ.correct);
+        
+        // Подсветка правильных/неправильных вариантов
+        const allOptionsDivs = document.querySelectorAll(".option-btn");
+        // Снимаем выделение выбранного и добавим спец классы
+        allOptionsDivs.forEach((btn, idx) => {
+            btn.classList.remove("selected");
+            if (idx === currentQ.correct) {
+                btn.classList.add("correct-highlight");
+            }
+            if (idx === selectedOptionIndex && idx !== currentQ.correct) {
+                btn.classList.add("wrong-highlight");
+            }
+            if (idx === selectedOptionIndex && idx === currentQ.correct) {
+                btn.classList.add("correct-highlight");
+            }
+        });
+        
+        // Обновление счёта
+        if (isCorrect) {
+            userScore++;
+            updateScoreUI();
+            feedbackMsg.innerHTML = "🎉 Верно! +1 очко. Отличные знания о кислороде!";
+            feedbackMsg.className = "feedback correct";
+        } else {
+            const correctAnsText = currentQ.options[currentQ.correct];
+            const letterCorrect = String.fromCharCode(65 + currentQ.correct);
+            feedbackMsg.innerHTML = `❌ Неверно. Правильный ответ: ${letterCorrect}) ${correctAnsText}. Запомните свойство!`;
+            feedbackMsg.className = "feedback wrong";
+        }
+        
+        answerLock = true;
+        submitBtn.innerText = "➡️ Следующий вопрос";
+        submitBtn.disabled = false;   // активна, но теперь будет переход
+        
+        // Если это последний вопрос, меняем текст на "Завершить"
+        if (currentIndex + 1 === totalQuestions) {
+            submitBtn.innerText = "🏁 Завершить дуэль";
+        }
+    }
+    
+    // Переход к следующему вопросу или завершение
+    function nextOrFinish() {
+        if (!answerLock && currentIndex < totalQuestions) {
+            // Если не ответили на текущий, но нажали кнопку (сейчас она может быть "Ответить" либо "Следующий")
+            // Но по логике: после ответа answerLock = true, кнопка меняется. Если answerLock false -> значит, не отвечали.
+            if (submitBtn.innerText.includes("Ответить")) {
+                feedbackMsg.innerHTML = "Сначала ответьте на вопрос, нажав «Ответить»!";
+                feedbackMsg.className = "feedback wrong";
+                return;
+            }
+        }
+        
+        if (currentIndex + 1 <= totalQuestions) {
+            // Переход к следующему вопросу
+            if (currentIndex + 1 === totalQuestions && answerLock) {
+                // это был последний вопрос, и нажали "Завершить дуэль"
+                finishGame();
+                return;
+            }
+            if (answerLock || currentIndex + 1 === totalQuestions) {
+                // Увеличиваем индекс, если не конец
+                if (currentIndex + 1 < totalQuestions) {
+                    currentIndex++;
+                    selectedOptionIndex = null;
+                    answerLock = false;
+                    loadQuestion();
+                    updateProgress();
+                    submitBtn.innerText = "✅ Ответить";
+                } else if (currentIndex + 1 === totalQuestions && answerLock) {
+                    // если на последнем ответили и нажали кнопку, то завершаем
+                    finishGame();
+                }
+            }
+        } else {
+            finishGame();
+        }
+        updateProgress();
+    }
+    
+    function finishGame() {
+        // Показываем результаты, блокируем дальнейшие действия, показываем кнопку рестарта
+        const percent = Math.round((userScore / totalQuestions) * 100);
+        let message = "";
+        if (userScore === totalQuestions) {
+            message = "🏆 Идеально! Вы настоящий химик-кислородовед! 🏆";
+        } else if (userScore >= totalQuestions * 0.7) {
+            message = "👍 Хороший результат! Повторите реакции окисления для 100%.";
+        } else if (userScore >= totalQuestions * 0.4) {
+            message = "📘 Неплохо, но стоит заглянуть в учебник по химии 8 класса.";
+        } else {
+            message = "😕 Маловато. Изучите аллотропию, получение и горение — и попробуйте снова!";
+        }
+        
+        // Очищаем контент викторины и выводим финальный экран
+        optionsContainer.innerHTML = "";
+        questionTextEl.innerHTML = `🏁 ДУЭЛЬ ЗАВЕРШЕНА 🏁`;
+        feedbackMsg.innerHTML = `${message}<br><strong>Ваш результат: ${userScore} из ${totalQuestions} (${percent}%)</strong>`;
+        feedbackMsg.className = "feedback correct";
+        
+        // Показываем кнопку "Играть снова" вместо submitBtn
+        submitBtn.innerText = "🔄 Сыграть снова";
+        submitBtn.disabled = false;
+        // Убираем блокировку выбора, потому что игра закончена
+        answerLock = true;  // чтобы нельзя было выбрать варианты (они скрыты)
+        // удаляем обработчик старой кнопки, повесим новый
+        submitBtn.onclick = () => {
+            initGame();
+            // переназначим обработчики после инициализации
+            attachEventHandlers();
+        };
+        updateProgress(100);
+    }
+    
+    function attachEventHandlers() {
+        // убираем старый обработчик и вешаем новый универсальный
+        const newSubmit = document.getElementById("submitBtn");
+        newSubmit.onclick = () => {
+            // если игра завершена (текст кнопки "Сыграть снова") - перезапустим
+            if (newSubmit.innerText === "🔄 Сыграть снова") {
+                initGame();
+                attachEventHandlers();
+                return;
+            }
+            // если игра активна и ответ не заблокирован -> отвечаем
+            if (!answerLock && currentIndex < totalQuestions) {
+                submitAnswer();
+            } 
+            // если ответ заблокирован, значит ждём перехода
+            else if (answerLock && currentIndex < totalQuestions) {
+                nextOrFinish();
+            }
+            else if (currentIndex >= totalQuestions) {
+                finishGame();
+            }
+            updateProgress();
+        };
+    }
+    
+    function updateScoreUI() {
+        scoreSpan.innerText = userScore;
+    }
+    
+    function updateProgress(forcedPercent = null) {
+        let percent;
+        if (forcedPercent !== null) {
+            percent = forcedPercent;
+        } else {
+            percent = ((currentIndex) / totalQuestions) * 100;
+            if (currentIndex === totalQuestions) percent = 100;
+            if (answerLock && currentIndex+1 === totalQuestions && currentIndex < totalQuestions) percent = ((currentIndex+1)/totalQuestions)*100;
+        }
+        progressFill.style.width = `${Math.min(100, percent)}%`;
+    }
+    
+    function removeHighlights() {
+        const btns = document.querySelectorAll(".option-btn");
+        btns.forEach(btn => {
+            btn.classList.remove("correct-highlight", "wrong-highlight", "selected");
+        });
+    }
+    
+    // Старт игры
+    initGame();
+    attachEventHandlers();
+    
+    // дополнительная синхронизация прогресса при загрузке
+    window.updateProgress = updateProgress;
+</script>
+</body>
+</html>
